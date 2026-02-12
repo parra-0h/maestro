@@ -5,15 +5,32 @@ import (
 	"fmt"
 	"log"
 	"reflect"
+	"strings"
 
-	"github.com/maestro-org/maestro/pkg/agent"
-	"github.com/maestro-org/maestro/pkg/types"
+	"github.com/parra-0h/maestro/pkg/agent"
+	"github.com/parra-0h/maestro/pkg/types"
 )
 
-// Modelo simulado (tú lo reemplazarás con GGUF real)
-type DummyModel struct{}
+// Modelo simulado con MEMORIA
+type DummyModel struct {
+	lastResult string
+}
 
 func (m *DummyModel) Generate(ctx context.Context, prompt string) (string, error) {
+	// Si ya tenemos un resultado, terminamos
+	if m.lastResult != "" {
+		response := fmt.Sprintf(`{"action": "FINISH", "result": "%s"}`, m.lastResult)
+		m.lastResult = "" // reset
+		return response, nil
+	}
+
+	// Si el prompt contiene el resultado de la búsqueda, guardarlo
+	if strings.Contains(prompt, "Resultados para: madrid") {
+		m.lastResult = "Encontré vuelos a Madrid por $300 saliendo el 25 de diciembre"
+		return `{"action": "FINISH", "result": "Procesando búsqueda..."}`, nil
+	}
+
+	// Primera iteración: buscar
 	return `{"action": "search", "input": "madrid"}`, nil
 }
 
@@ -24,7 +41,7 @@ type SearchInput struct {
 
 func searchTool(ctx context.Context, input interface{}) (interface{}, error) {
 	args := input.(*SearchInput)
-	return fmt.Sprintf("Resultados para: %s", args.Query), nil
+	return fmt.Sprintf("Resultados para: %s - Aerolíneas: Iberia, Ryanair, Air Europa", args.Query), nil
 }
 
 func main() {
@@ -58,10 +75,10 @@ func main() {
 		log.Fatal(err)
 	}
 
-	fmt.Printf("Resultado final: %s\n", result)
+	fmt.Printf("🎉 Resultado final: %s\n", result)
 
 	// 4. Mostrar memoria
-	fmt.Println("\nMemoria del agente:")
+	fmt.Println("\n📝 Memoria del agente:")
 	for i, msg := range asistente.Memory.Get() {
 		fmt.Printf("[%d] %s: %s\n", i, msg.Role, msg.Content)
 	}

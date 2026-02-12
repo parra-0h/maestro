@@ -7,7 +7,7 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/maestro-org/maestro/pkg/types"
+	"github.com/parra-0h/maestro/pkg/types"
 )
 
 type Agent struct {

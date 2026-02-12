@@ -3,7 +3,7 @@ package agent
 import (
 	"sync"
 
-	"github.com/maestro-org/maestro/pkg/types"
+	"github.com/parra-0h/maestro/pkg/types"
 )
 
 type Memory struct {
